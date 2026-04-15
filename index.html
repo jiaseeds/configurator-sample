@@ -1,0 +1,238 @@
+import React, { useMemo, useState } from "react";
+
+export default function RealEstateConfigurator() {
+  const baseProperty = {
+    name: "Archetype Home",
+    basePrice: 2500000,
+    image:
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80",
+  };
+
+  const options = [
+    {
+      id: "whiteWood",
+      label: "White Wood Finish",
+      price: 120000,
+      image:
+        "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=80",
+    },
+    {
+      id: "gate",
+      label: "Premium Gate",
+      price: 85000,
+      image:
+        "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?auto=format&fit=crop&w=1400&q=80",
+    },
+    {
+      id: "modernKitchen",
+      label: "Modern Kitchen Upgrade",
+      price: 180000,
+      image:
+        "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1400&q=80",
+    },
+  ];
+
+  const [selected, setSelected] = useState<Record<string, boolean>>({
+    whiteWood: false,
+    gate: false,
+    modernKitchen: false,
+  });
+
+  const [step, setStep] = useState<"config" | "summary">("config");
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+  });
+
+  const totalPrice = useMemo(() => {
+    const extras = options.reduce((sum, opt) => {
+      return selected[opt.id] ? sum + opt.price : sum;
+    }, 0);
+    return baseProperty.basePrice + extras;
+  }, [selected]);
+
+  const activeImage = useMemo(() => {
+    const lastActive = options
+      .slice()
+      .reverse()
+      .find((opt) => selected[opt.id]);
+
+    return lastActive?.image || baseProperty.image;
+  }, [selected]);
+
+  const toggleOption = (id: string) => {
+    setSelected((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  return (
+    <div className="min-h-screen bg-neutral-950 text-white flex">
+      {/* MAIN VIEW */}
+      <div className="flex-1 relative">
+        <img
+          src={activeImage}
+          className="w-full h-screen object-cover opacity-90"
+        />
+
+        <div className="absolute top-8 left-8 bg-black/40 backdrop-blur-md px-6 py-4 rounded-2xl">
+          <h1 className="text-2xl font-light">{baseProperty.name}</h1>
+          <p className="text-sm opacity-70">Premium Real Estate Configurator</p>
+        </div>
+      </div>
+
+      {/* FIXED RIGHT SIDEBAR */}
+      <div className="w-[380px] h-screen fixed right-0 top-0 bg-neutral-900/95 backdrop-blur-xl border-l border-white/10 flex flex-col">
+        {/* HEADER */}
+        <div className="p-5 border-b border-white/10">
+          <h2 className="text-lg font-light tracking-wide">
+            Configure Your Home
+          </h2>
+          <p className="text-xs text-white/50">
+            Build your custom residence
+          </p>
+        </div>
+
+        {/* CONTENT */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-6">
+          {step === "config" && (
+            <>
+              {/* BASE PRICE */}
+              <div className="p-4 rounded-xl bg-white/5">
+                <p className="text-xs text-white/50">Base Price</p>
+                <p className="text-xl font-light">
+                  ₱{baseProperty.basePrice.toLocaleString()}
+                </p>
+              </div>
+
+              {/* OPTIONS */}
+              <div className="space-y-3">
+                <p className="text-xs text-white/50 uppercase tracking-wider">
+                  Upgrades
+                </p>
+
+                {options.map((opt) => (
+                  <button
+                    key={opt.id}
+                    onClick={() => toggleOption(opt.id)}
+                    className={`w-full text-left p-4 rounded-xl border transition ${
+                      selected[opt.id]
+                        ? "bg-white/10 border-white/30"
+                        : "bg-white/5 border-white/10"
+                    }`}
+                  >
+                    <div className="flex justify-between items-center">
+                      <span className="font-light">{opt.label}</span>
+                      <span className="text-xs text-white/60">
+                        +₱{opt.price.toLocaleString()}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* TOTAL */}
+              <div className="p-4 rounded-xl bg-white/10">
+                <p className="text-xs text-white/50">Total Estimate</p>
+                <p className="text-2xl font-light">
+                  ₱{totalPrice.toLocaleString()}
+                </p>
+              </div>
+
+              <button
+                onClick={() => setStep("summary")}
+                className="w-full py-3 rounded-xl bg-white text-black font-medium hover:bg-white/90 transition"
+              >
+                Next
+              </button>
+            </>
+          )}
+
+          {step === "summary" && (
+            <>
+              <div className="space-y-3">
+                <p className="text-xs text-white/50 uppercase">
+                  Summary
+                </p>
+
+                <div className="p-4 bg-white/5 rounded-xl space-y-2">
+                  <p className="font-light">Base Home</p>
+                  <p className="text-sm text-white/60">
+                    ₱{baseProperty.basePrice.toLocaleString()}
+                  </p>
+                </div>
+
+                {options.map(
+                  (opt) =>
+                    selected[opt.id] && (
+                      <div
+                        key={opt.id}
+                        className="p-4 bg-white/5 rounded-xl"
+                      >
+                        <p className="font-light">{opt.label}</p>
+                        <p className="text-sm text-white/60">
+                          ₱{opt.price.toLocaleString()}
+                        </p>
+                      </div>
+                    )
+                )}
+
+                <div className="p-4 bg-white/10 rounded-xl">
+                  <p className="text-xs text-white/50">Final Total</p>
+                  <p className="text-2xl font-light">
+                    ₱{totalPrice.toLocaleString()}
+                  </p>
+                </div>
+              </div>
+
+              {/* CONTACT FORM */}
+              <div className="space-y-3 pt-4 border-t border-white/10">
+                <p className="text-xs text-white/50 uppercase">
+                  Contact Info
+                </p>
+
+                <input
+                  placeholder="Full Name"
+                  className="w-full p-3 rounded-lg bg-white/5 border border-white/10"
+                  value={form.name}
+                  onChange={(e) =>
+                    setForm({ ...form, name: e.target.value })
+                  }
+                />
+                <input
+                  placeholder="Email"
+                  className="w-full p-3 rounded-lg bg-white/5 border border-white/10"
+                  value={form.email}
+                  onChange={(e) =>
+                    setForm({ ...form, email: e.target.value })
+                  }
+                />
+                <input
+                  placeholder="Phone"
+                  className="w-full p-3 rounded-lg bg-white/5 border border-white/10"
+                  value={form.phone}
+                  onChange={(e) =>
+                    setForm({ ...form, phone: e.target.value })
+                  }
+                />
+
+                <button
+                  className="w-full py-3 rounded-xl bg-white text-black font-medium hover:bg-white/90"
+                  onClick={() => alert("Submitted!")}
+                >
+                  Submit Inquiry
+                </button>
+
+                <button
+                  onClick={() => setStep("config")}
+                  className="w-full text-xs text-white/50 hover:text-white"
+                >
+                  ← Back
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
