@@ -1,238 +1,194 @@
-import React, { useMemo, useState } from "react";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Real Estate Configurator</title>
 
-export default function RealEstateConfigurator() {
-  const baseProperty = {
-    name: "Archetype Home",
-    basePrice: 2500000,
-    image:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80",
-  };
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0a0a0a;
+    color: white;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
 
-  const options = [
-    {
-      id: "whiteWood",
-      label: "White Wood Finish",
-      price: 120000,
-      image:
-        "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=80",
-    },
-    {
-      id: "gate",
-      label: "Premium Gate",
-      price: 85000,
-      image:
-        "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?auto=format&fit=crop&w=1400&q=80",
-    },
-    {
-      id: "modernKitchen",
-      label: "Modern Kitchen Upgrade",
-      price: 180000,
-      image:
-        "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1400&q=80",
-    },
-  ];
+  /* MAIN IMAGE */
+  .main {
+    flex: 1;
+    position: relative;
+  }
 
-  const [selected, setSelected] = useState<Record<string, boolean>>({
-    whiteWood: false,
-    gate: false,
-    modernKitchen: false,
-  });
+  .main img {
+    width: 100%;
+    height: 100vh;
+    object-fit: cover;
+    transition: 0.5s ease;
+    opacity: 0.9;
+  }
 
-  const [step, setStep] = useState<"config" | "summary">("config");
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-  });
+  .title {
+    position: absolute;
+    top: 30px;
+    left: 30px;
+    background: rgba(0,0,0,0.4);
+    padding: 15px 20px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+  }
 
-  const totalPrice = useMemo(() => {
-    const extras = options.reduce((sum, opt) => {
-      return selected[opt.id] ? sum + opt.price : sum;
-    }, 0);
-    return baseProperty.basePrice + extras;
-  }, [selected]);
+  /* SIDEBAR */
+  .sidebar {
+    width: 380px;
+    background: #111;
+    border-left: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    flex-direction: column;
+  }
 
-  const activeImage = useMemo(() => {
-    const lastActive = options
-      .slice()
-      .reverse()
-      .find((opt) => selected[opt.id]);
+  .section {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
 
-    return lastActive?.image || baseProperty.image;
-  }, [selected]);
+  .option {
+    background: rgba(255,255,255,0.05);
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+  }
 
-  const toggleOption = (id: string) => {
-    setSelected((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  .option.active {
+    background: rgba(255,255,255,0.15);
+  }
 
-  return (
-    <div className="min-h-screen bg-neutral-950 text-white flex">
-      {/* MAIN VIEW */}
-      <div className="flex-1 relative">
-        <img
-          src={activeImage}
-          className="w-full h-screen object-cover opacity-90"
-        />
+  button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+  }
 
-        <div className="absolute top-8 left-8 bg-black/40 backdrop-blur-md px-6 py-4 rounded-2xl">
-          <h1 className="text-2xl font-light">{baseProperty.name}</h1>
-          <p className="text-sm opacity-70">Premium Real Estate Configurator</p>
-        </div>
-      </div>
+  .primary {
+    background: white;
+    color: black;
+  }
 
-      {/* FIXED RIGHT SIDEBAR */}
-      <div className="w-[380px] h-screen fixed right-0 top-0 bg-neutral-900/95 backdrop-blur-xl border-l border-white/10 flex flex-col">
-        {/* HEADER */}
-        <div className="p-5 border-b border-white/10">
-          <h2 className="text-lg font-light tracking-wide">
-            Configure Your Home
-          </h2>
-          <p className="text-xs text-white/50">
-            Build your custom residence
-          </p>
-        </div>
+  .input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: white;
+  }
+</style>
+</head>
 
-        {/* CONTENT */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-6">
-          {step === "config" && (
-            <>
-              {/* BASE PRICE */}
-              <div className="p-4 rounded-xl bg-white/5">
-                <p className="text-xs text-white/50">Base Price</p>
-                <p className="text-xl font-light">
-                  ₱{baseProperty.basePrice.toLocaleString()}
-                </p>
-              </div>
+<body>
 
-              {/* OPTIONS */}
-              <div className="space-y-3">
-                <p className="text-xs text-white/50 uppercase tracking-wider">
-                  Upgrades
-                </p>
+<!-- MAIN VIEW -->
+<div class="main">
+  <img id="hero" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c" />
 
-                {options.map((opt) => (
-                  <button
-                    key={opt.id}
-                    onClick={() => toggleOption(opt.id)}
-                    className={`w-full text-left p-4 rounded-xl border transition ${
-                      selected[opt.id]
-                        ? "bg-white/10 border-white/30"
-                        : "bg-white/5 border-white/10"
-                    }`}
-                  >
-                    <div className="flex justify-between items-center">
-                      <span className="font-light">{opt.label}</span>
-                      <span className="text-xs text-white/60">
-                        +₱{opt.price.toLocaleString()}
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
+  <div class="title">
+    <h2>Archetype Home</h2>
+    <p>Luxury Real Estate Configurator</p>
+  </div>
+</div>
 
-              {/* TOTAL */}
-              <div className="p-4 rounded-xl bg-white/10">
-                <p className="text-xs text-white/50">Total Estimate</p>
-                <p className="text-2xl font-light">
-                  ₱{totalPrice.toLocaleString()}
-                </p>
-              </div>
+<!-- SIDEBAR -->
+<div class="sidebar">
 
-              <button
-                onClick={() => setStep("summary")}
-                className="w-full py-3 rounded-xl bg-white text-black font-medium hover:bg-white/90 transition"
-              >
-                Next
-              </button>
-            </>
-          )}
+  <div class="section">
+    <h3>Upgrades</h3>
 
-          {step === "summary" && (
-            <>
-              <div className="space-y-3">
-                <p className="text-xs text-white/50 uppercase">
-                  Summary
-                </p>
-
-                <div className="p-4 bg-white/5 rounded-xl space-y-2">
-                  <p className="font-light">Base Home</p>
-                  <p className="text-sm text-white/60">
-                    ₱{baseProperty.basePrice.toLocaleString()}
-                  </p>
-                </div>
-
-                {options.map(
-                  (opt) =>
-                    selected[opt.id] && (
-                      <div
-                        key={opt.id}
-                        className="p-4 bg-white/5 rounded-xl"
-                      >
-                        <p className="font-light">{opt.label}</p>
-                        <p className="text-sm text-white/60">
-                          ₱{opt.price.toLocaleString()}
-                        </p>
-                      </div>
-                    )
-                )}
-
-                <div className="p-4 bg-white/10 rounded-xl">
-                  <p className="text-xs text-white/50">Final Total</p>
-                  <p className="text-2xl font-light">
-                    ₱{totalPrice.toLocaleString()}
-                  </p>
-                </div>
-              </div>
-
-              {/* CONTACT FORM */}
-              <div className="space-y-3 pt-4 border-t border-white/10">
-                <p className="text-xs text-white/50 uppercase">
-                  Contact Info
-                </p>
-
-                <input
-                  placeholder="Full Name"
-                  className="w-full p-3 rounded-lg bg-white/5 border border-white/10"
-                  value={form.name}
-                  onChange={(e) =>
-                    setForm({ ...form, name: e.target.value })
-                  }
-                />
-                <input
-                  placeholder="Email"
-                  className="w-full p-3 rounded-lg bg-white/5 border border-white/10"
-                  value={form.email}
-                  onChange={(e) =>
-                    setForm({ ...form, email: e.target.value })
-                  }
-                />
-                <input
-                  placeholder="Phone"
-                  className="w-full p-3 rounded-lg bg-white/5 border border-white/10"
-                  value={form.phone}
-                  onChange={(e) =>
-                    setForm({ ...form, phone: e.target.value })
-                  }
-                />
-
-                <button
-                  className="w-full py-3 rounded-xl bg-white text-black font-medium hover:bg-white/90"
-                  onClick={() => alert("Submitted!")}
-                >
-                  Submit Inquiry
-                </button>
-
-                <button
-                  onClick={() => setStep("config")}
-                  className="w-full text-xs text-white/50 hover:text-white"
-                >
-                  ← Back
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
+    <div class="option" onclick="toggle('wood', this, 120000, woodImg)">
+      White Wood Finish <span>+120,000</span>
     </div>
-  );
-}
+
+    <div class="option" onclick="toggle('gate', this, 85000, gateImg)">
+      Premium Gate <span>+85,000</span>
+    </div>
+
+    <div class="option" onclick="toggle('kitchen', this, 180000, kitchenImg)">
+      Modern Kitchen <span>+180,000</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Total</h3>
+    <h2 id="total">₱2,500,000</h2>
+  </div>
+
+  <div class="section">
+    <h3>Summary</h3>
+    <div id="summary"></div>
+  </div>
+
+  <div class="section">
+    <h3>Contact</h3>
+    <input class="input" placeholder="Name"/>
+    <input class="input" placeholder="Email"/>
+
+    <button class="primary" onclick="submitForm()">
+      Submit Inquiry
+    </button>
+  </div>
+
+</div>
+
+<script>
+  const basePrice = 2500000;
+
+  const woodImg = "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85";
+  const gateImg = "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6";
+  const kitchenImg = "https://images.unsplash.com/photo-1556911220-bff31c812dba";
+
+  let selected = {};
+  let currentPrice = basePrice;
+
+  function toggle(key, el, price, img) {
+    selected[key] = !selected[key];
+
+    if (selected[key]) {
+      el.classList.add("active");
+      currentPrice += price;
+      document.getElementById("hero").src = img;
+    } else {
+      el.classList.remove("active");
+      currentPrice -= price;
+    }
+
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById("total").innerText =
+      "₱" + currentPrice.toLocaleString();
+
+    let summary = Object.keys(selected)
+      .filter(k => selected[k])
+      .map(k => "✔ " + k)
+      .join("<br>");
+
+    document.getElementById("summary").innerHTML = summary || "No upgrades selected";
+  }
+
+  function submitForm() {
+    alert("Inquiry submitted! We will contact you soon.");
+  }
+</script>
+
+</body>
+</html>
